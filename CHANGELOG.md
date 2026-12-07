@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On a Node.js older than 24.8.0 the CLI now stops with a short message naming the required and the running version and how to update, instead of a syntax or import error. The entry file `bin/repo-preflight.mjs` is a small guard that loads `bin/repo-preflight-cli.mjs` after the check.
+
 ## 0.1.1 (2026-11-10)
 
 - First release published from GitHub Actions with npm trusted publishing (OIDC), so the package carries a provenance attestation linking it to its commit and workflow run. No code changes.
