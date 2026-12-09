@@ -2,16 +2,25 @@ import { codepoint, lineOf, RANK } from './util.mjs';
 
 const BASENAMES = new Set(['claude.md', 'claude.local.md', 'agents.md', 'agents.override.md', 'gemini.md', '.cursorrules', '.windsurfrules', 'skill.md']);
 
+// Paths come from the scanned repository. These checks use plain string
+// operations so a crafted path cannot make matching slow, which patterns of
+// the form (^|/)dir/.+ext can.
+function under(lower, directory, extension) {
+  const path = '/' + lower;
+  const at = path.indexOf('/' + directory + '/');
+  return at !== -1 && path.endsWith(extension) && path.length > at + directory.length + 2 + extension.length;
+}
+
 /** Files that coding agents load as instructions. */
 export function isInstructionFile(rel) {
   const lower = rel.toLowerCase();
   const base = lower.split('/').pop();
   if (BASENAMES.has(base)) return true;
-  if (base === 'copilot-instructions.md') return /(^|\/)\.github\/copilot-instructions\.md$/.test(lower);
-  return /(^|\/)\.cursor\/rules\/.+\.mdc?$/.test(lower)
-    || /(^|\/)\.github\/instructions\/.+\.instructions\.md$/.test(lower)
-    || /(^|\/)\.claude\/(agents|commands|skills)\/.+\.md$/.test(lower)
-    || /(^|\/)\.windsurf\/rules\/.+\.md$/.test(lower);
+  if (base === 'copilot-instructions.md') return ('/' + lower).endsWith('/.github/copilot-instructions.md');
+  return under(lower, '.cursor/rules', '.md') || under(lower, '.cursor/rules', '.mdc')
+    || under(lower, '.github/instructions', '.instructions.md')
+    || under(lower, '.claude/agents', '.md') || under(lower, '.claude/commands', '.md') || under(lower, '.claude/skills', '.md')
+    || under(lower, '.windsurf/rules', '.md');
 }
 
 const HIDDEN = [
