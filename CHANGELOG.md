@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Security: instruction-file path matching uses plain string checks. The previous patterns could take quadratic time on a crafted path made of repeated directory names (CodeQL `js/polynomial-redos`). Matching results are unchanged.
 - Add a Dependabot configuration so the pinned GitHub Actions receive update PRs.
 - On a Node.js older than 24.8.0 the CLI now stops with a short message naming the required and the running version and how to update, instead of a syntax or import error. The entry file `bin/repo-preflight.mjs` is a small guard that loads `bin/repo-preflight-cli.mjs` after the check.
 

@@ -6,6 +6,15 @@ import { pick, put, tempDir } from './helpers.mjs';
 const tags = text => [...text].map(ch => String.fromCodePoint(0xe0000 + ch.charCodeAt(0))).join('');
 const lineFinding = (findings, line, rule) => findings.find(item => item.line === line && (!rule || item.rule === rule));
 
+test('isInstructionFile matches nested and prefixed paths, rejects near misses, and stays fast on crafted paths', () => {
+  for (const file of ['.cursor/rules/a.md', 'pkg/.cursor/rules/deep/b.mdc', '.windsurf/rules/x.md', 'apps/web/.claude/agents/reviewer.md', '.github/copilot-instructions.md', 'sub/.github/copilot-instructions.md', '.github/instructions/a/b.instructions.md']) assert.ok(isInstructionFile(file), file);
+  for (const file of ['.cursor/rules/.md', '.cursor/rules/.mdc', 'x.cursor/rules/a.md', '.cursor/rulesx/a.md', '.claude/agents/a.txt', '.github/instructions/a.md', 'docs/.windsurf/rules', 'notes/copilot-instructions.md']) assert.ok(!isInstructionFile(file), file);
+  const crafted = '/.cursor/rules/'.repeat(20000) + 'x';
+  const started = performance.now();
+  assert.equal(isInstructionFile(crafted), false);
+  assert.ok(performance.now() - started < 200, 'matching a crafted path must stay linear');
+});
+
 test('isInstructionFile recognises agent instruction files and nothing else', () => {
   for (const file of ['CLAUDE.md', 'pkg/AGENTS.md', '.cursorrules', '.windsurfrules', '.github/copilot-instructions.md', 'claude.local.md',
     '.cursor/rules/style.mdc', '.github/instructions/api.instructions.md', '.claude/commands/ship.md', '.claude/skills/x/SKILL.md']) {
