@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-17)
 
 - Security: instruction-file path matching uses plain string checks. The previous patterns could take quadratic time on a crafted path made of repeated directory names (CodeQL `js/polynomial-redos`). Matching results are unchanged.
 - Add a Dependabot configuration so the pinned GitHub Actions receive update PRs.
